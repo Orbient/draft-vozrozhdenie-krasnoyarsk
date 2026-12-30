@@ -1,0 +1,1 @@
+import{n as e}from"./keep.BVcSm_kF.js";var t=document.querySelector(`[data-tabbar]`),n=()=>{let n=!!e();t?.querySelector(`[data-mark]`).classList.toggle(`mark`,n),t?.querySelector(`[data-mark-text]`).toggleAttribute(`hidden`,!n)};n(),addEventListener(`pageshow`,n),document.addEventListener(`raschet-izmenen`,n);

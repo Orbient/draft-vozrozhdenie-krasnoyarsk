@@ -1,0 +1,1 @@
+import{t as e}from"./zayavka.DFelv9fk.js";var t=document.querySelector(`[data-req]`),n=document.querySelector(`[data-done]`);e(t,()=>{t.hidden=!0,n.hidden=!1,n.focus()});

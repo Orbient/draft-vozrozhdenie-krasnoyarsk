@@ -1,0 +1,1 @@
+var e=`raschet`,t=()=>{try{return sessionStorage.getItem(e)??``}catch{return``}},n=t=>{try{sessionStorage.setItem(e,t)}catch{}};export{t as n,n as t};
