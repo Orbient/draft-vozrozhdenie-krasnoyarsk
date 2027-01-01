@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Пробная панель | Возрождение</title>
+<link rel="icon" href="/draft-vozrozhdenie-krasnoyarsk/favicon.png">
+<style>
+@font-face{font-family:Montserrat;src:url(/draft-vozrozhdenie-krasnoyarsk/fonts/montserrat-cyr.woff2) format('woff2');font-weight:400 700;unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:Montserrat;src:url(/draft-vozrozhdenie-krasnoyarsk/fonts/montserrat-lat.woff2) format('woff2');font-weight:400 700;unicode-range:U+0000-00FF,U+2010-2026}
+body{margin:0;font:1.0625rem/1.5 Montserrat,system-ui,sans-serif;color:#1c1b1a;background:#fff}
+main{max-width:26rem;margin:0 auto;padding:16vh 1rem 2rem}
+.lg{margin:0 0 .25rem;font-weight:700;color:#00388d}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 1rem}
+p{margin:0 0 1rem}
+progress{display:block;width:100%;height:.625rem;margin:1.5rem 0 .75rem;accent-color:#00388d}
+.m{color:#5b5753;font-size:1rem}
+a{color:#00388d}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<p class="lg">Возрождение</p>
+<h1>Открываем пробную панель</h1>
+<div id="idet"><p>В первый раз это занимает до минуты, потом панель открывается сразу.</p>
+<progress id="pr" max="100" value="0" aria-label="Загрузка панели"></progress>
+<p class="m" id="chto" role="status">Загружаем</p></div>
+<div id="net" hidden><p id="pochemu"></p><p><a href="">Попробовать ещё раз</a></p></div>
+</main>
+<noscript><p style="text-align:center">Включите JavaScript в браузере.</p></noscript>
+<script>
+(async () => {
+  const B = '/draft-vozrozhdenie-krasnoyarsk', V = '287f43b48c', F = [["php.wasm",18324145,"application/wasm"],["kod.zip",1486404,"application/zip"]];
+  const el = (i) => document.getElementById(i);
+  const net = (t) => { el('pochemu').textContent = t; el('net').hidden = false; el('idet').hidden = true; };
+  const DRUGOY = 'Этот браузер не подходит для пробной панели. Откройте ссылку в обычном окне Chrome или Safari: не внутри мессенджера и не в режиме инкогнито.';
+  if (!window.isSecureContext || !('serviceWorker' in navigator) || !window.caches || !window.indexedDB) return net(DRUGOY);
+  try {
+    const k = await caches.open('vz-proba-' + V), vsego = F.reduce((s, f) => s + f[1], 0);
+    let est = 0;
+    for (const [n, razmer, tip] of F) {
+      const u = `${B}/proba/${n}?${V}`;
+      if (!(await k.match(u))) {
+        const r = await fetch(u);
+        if (!r.ok) throw new Error(n + ' ' + r.status);
+        const ch = r.body.getReader(), k2 = [];
+        for (let do_ = est; ; ) {
+          const { done, value } = await ch.read();
+          if (done) break;
+          k2.push(value); do_ += value.length;
+          el('pr').value = Math.min(90, (do_ / vsego) * 90);
+        }
+        await k.put(u, new Response(new Blob(k2), { headers: { 'content-type': tip } }));
+      }
+      est += razmer; el('pr').value = (est / vsego) * 90;
+    }
+    el('chto').textContent = 'Запускаем';
+    let reg;
+    try { reg = await navigator.serviceWorker.register(B + '/sw.js', { scope: B + '/', updateViaCache: 'none' }); } catch { return net(DRUGOY); }
+    await reg.update().catch(() => {});
+    const novyy = reg.installing || reg.waiting;
+    if (novyy) await new Promise((ok) => { const s = () => novyy.state === 'activated' || novyy.state === 'redundant' ? ok() : 0; novyy.addEventListener('statechange', s); s(); });
+    await navigator.serviceWorker.ready;
+    const o = await new Promise((ok) => {
+      const c = new MessageChannel();
+      c.port1.onmessage = (e) => ok(e.data);
+      reg.active.postMessage('start', [c.port2]);
+      setTimeout(() => ok({ ok: false, t: 'долго нет ответа' }), 90000);
+    });
+    if (!o.ok) throw new Error(o.t);
+    el('pr').value = 100;
+    const raz = +(sessionStorage.getItem('vz-vhod') || 0);
+    if (raz > 2) { sessionStorage.removeItem('vz-vhod'); return net('Панель не запустилась. Закройте вкладку и откройте ссылку ещё раз.'); }
+    sessionStorage.setItem('vz-vhod', raz + 1);
+    location.replace(B + '/admin/');
+  } catch (e) {
+    console.error(e);
+    net('Не получилось загрузить панель. Проверьте интернет и попробуйте ещё раз.');
+  }
+})();
+</script>
+</body>
+</html>
